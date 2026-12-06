@@ -1,0 +1,50 @@
+# NÃO TESTADO em ambiente real (planejado): precisa do segredo ANTHROPIC_API_KEY no repositório.
+# A história de usuário com os critérios ("## Critérios de aceitação" / "- CA1: ...")
+# deve estar na descrição do Pull Request.
+name: CriteriaGuard
+
+on:
+  pull_request:
+    types: [opened, synchronize, edited]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  verify:
+    # PRs de forks não recebem segredos
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Extrair a história da descrição do PR
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: printf '%s\n' "$PR_BODY" > story.md
+
+      - name: Gerar o diff do PR
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: git diff "origin/${BASE_REF}...HEAD" > pr.diff
+
+      - name: Rodar o CriteriaGuard
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python criteria_guard.py --story story.md --diff pr.diff --out report.md --json-out report.json
+
+      - name: Publicar no resumo do job
+        run: cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comentar no PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh pr comment "$PR_NUMBER" --body-file report.md

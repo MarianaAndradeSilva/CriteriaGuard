@@ -1,0 +1,69 @@
+{
+  "criteria": [
+    {
+      "id": "CA1",
+      "status": "covered",
+      "evidence_snippet": "mailer.send(user.email, \"Redefinição de senha\"",
+      "has_test": true,
+      "test_snippet": "def test_request_reset_sends_email_to_registered_address",
+      "reasoning": "O e-mail com o link é enviado para user.email, o endereço cadastrado.",
+      "suggested_tests": []
+    },
+    {
+      "id": "CA2",
+      "status": "covered",
+      "evidence_snippet": "TOKEN_TTL_MINUTES = 30",
+      "has_test": true,
+      "test_snippet": "def test_expired_token_is_rejected",
+      "reasoning": "O token expira em 30 minutos e a expiração é checada em reset_password, mas nenhum teste cobre isso.",
+      "suggested_tests": [
+        "Token criado há 31 minutos -> reset_password levanta ValueError",
+        "Token criado há 29 minutos -> reset_password é aceito"
+      ]
+    },
+    {
+      "id": "CA3",
+      "status": "covered",
+      "evidence_snippet": "if len(new_password) < MIN_PASSWORD_LENGTH:",
+      "has_test": true,
+      "test_snippet": "def test_short_password_is_rejected",
+      "reasoning": "Senhas com menos de 8 caracteres são rejeitadas e há teste para isso.",
+      "suggested_tests": [
+        "Senha com exatamente 8 caracteres -> aceita (valor de fronteira)"
+      ]
+    },
+    {
+      "id": "CA4",
+      "status": "covered",
+      "evidence_snippet": "if record.attempts >= MAX_ATTEMPTS:",
+      "has_test": true,
+      "test_snippet": "def test_token_is_invalidated_after_five_invalid_attempts",
+      "reasoning": "O link é invalidado após 5 tentativas inválidas.",
+      "suggested_tests": []
+    },
+    {
+      "id": "CA5",
+      "status": "covered",
+      "evidence_snippet": "return \"Senha alterada com sucesso\"",
+      "has_test": false,
+      "test_snippet": null,
+      "reasoning": "A função devolve a mensagem de confirmação, mas não há teste e não está claro como ela chega ao usuário.",
+      "suggested_tests": [
+        "Reset bem-sucedido -> retorna a mensagem de confirmação"
+      ]
+    }
+  ],
+  "criteria_quality": [
+    {
+      "id": "CA4",
+      "issue": "\"Tentativas inválidas\" não define o que conta como tentativa (senha curta? token errado?).",
+      "suggestion": "Após 5 envios de nova senha rejeitados pela validação, o link é invalidado."
+    },
+    {
+      "id": "CA5",
+      "issue": "Não define o canal da confirmação (tela, e-mail ou ambos).",
+      "suggestion": "Após redefinir, a tela exibe a mensagem \"Senha alterada com sucesso\"."
+    }
+  ],
+  "summary": "O PR atende a todos os critérios de aceitação e está bem testado."
+}

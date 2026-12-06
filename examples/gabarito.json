@@ -1,0 +1,26 @@
+{
+  "descricao": "Julgamento humano (gabarito) de cada critério em cada cenário de PR.",
+  "scenarios": [
+    {"name": "pr_01", "story": "story.md", "diff": "pr_01.diff", "mock": "mock_responses/pr_01.json",
+     "expected": {
+       "CA1": {"status": "covered", "has_test": true},
+       "CA2": {"status": "covered", "has_test": false},
+       "CA3": {"status": "covered", "has_test": true},
+       "CA4": {"status": "not_covered", "has_test": false},
+       "CA5": {"status": "covered", "has_test": false}}},
+    {"name": "pr_01_alucinacao", "story": "story.md", "diff": "pr_01.diff", "mock": "mock_responses/pr_01_alucinacao.json",
+     "expected": {
+       "CA1": {"status": "covered", "has_test": true},
+       "CA2": {"status": "covered", "has_test": false},
+       "CA3": {"status": "covered", "has_test": true},
+       "CA4": {"status": "not_covered", "has_test": false},
+       "CA5": {"status": "covered", "has_test": false}}},
+    {"name": "pr_02", "story": "story.md", "diff": "pr_02.diff", "mock": "mock_responses/pr_02.json",
+     "expected": {
+       "CA1": {"status": "covered", "has_test": true},
+       "CA2": {"status": "covered", "has_test": true},
+       "CA3": {"status": "covered", "has_test": true},
+       "CA4": {"status": "covered", "has_test": true},
+       "CA5": {"status": "covered", "has_test": true}}}
+  ]
+}

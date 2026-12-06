@@ -1,0 +1,69 @@
+diff --git a/app/reset.py b/app/reset.py
+new file mode 100644
+index 0000000..372989e
+--- /dev/null
++++ b/app/reset.py
+@@ -0,0 +1,28 @@
++import secrets
++from datetime import datetime, timedelta
++
++TOKEN_TTL_MINUTES = 30
++MIN_PASSWORD_LENGTH = 8
++MAX_ATTEMPTS = 5
++
++
++def request_reset(user, mailer, store):
++    token = secrets.token_urlsafe(32)
++    expires_at = datetime.utcnow() + timedelta(minutes=TOKEN_TTL_MINUTES)
++    store.save(token, user.id, expires_at)
++    mailer.send(user.email, "Redefinição de senha", f"https://loja.exemplo.com/reset/{token}")
++    return token
++
++
++def reset_password(token, new_password, store, users):
++    record = store.get(token)
++    if record is None or record.expires_at < datetime.utcnow():
++        raise ValueError("Link inválido ou expirado")
++    if len(new_password) < MIN_PASSWORD_LENGTH:
++        record.attempts += 1
++        if record.attempts >= MAX_ATTEMPTS:
++            store.delete(token)
++        raise ValueError("Senha muito curta")
++    users.update_password(record.user_id, new_password)
++    store.delete(token)
++    return "Senha alterada com sucesso"
+diff --git a/tests/test_reset.py b/tests/test_reset.py
+new file mode 100644
+index 0000000..e822cc8
+--- /dev/null
++++ b/tests/test_reset.py
+@@ -0,0 +1,29 @@
++import pytest
++
++from app.reset import request_reset, reset_password
++
++
++def test_request_reset_sends_email_to_registered_address(fake_user, fake_mailer, fake_store):
++    request_reset(fake_user, fake_mailer, fake_store)
++    assert fake_mailer.sent[0].to == fake_user.email
++
++
++def test_expired_token_is_rejected(fake_store, fake_users, expired_token):
++    with pytest.raises(ValueError):
++        reset_password(expired_token, "senhaforte123", fake_store, fake_users)
++
++
++def test_short_password_is_rejected(fake_store, fake_users, valid_token):
++    with pytest.raises(ValueError):
++        reset_password(valid_token, "abc", fake_store, fake_users)
++
++
++def test_token_is_invalidated_after_five_invalid_attempts(fake_store, fake_users, valid_token):
++    for _ in range(5):
++        with pytest.raises(ValueError):
++            reset_password(valid_token, "abc", fake_store, fake_users)
++    assert fake_store.get(valid_token) is None
++
++
++def test_successful_reset_returns_confirmation_message(fake_store, fake_users, valid_token):
++    assert reset_password(valid_token, "senhaforte123", fake_store, fake_users) == "Senha alterada com sucesso"

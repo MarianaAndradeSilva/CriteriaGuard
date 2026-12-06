@@ -1,0 +1,23 @@
+{
+  "criteria": [
+    {"id": "CA1", "status": "covered", "evidence_snippet": "mailer.send(user.email, \"Redefinição de senha\"",
+     "has_test": true, "test_snippet": "def test_request_reset_sends_email_to_registered_address",
+     "reasoning": "O e-mail é enviado para user.email.", "suggested_tests": []},
+    {"id": "CA2", "status": "covered", "evidence_snippet": "TOKEN_TTL_MINUTES = 30",
+     "has_test": true, "test_snippet": "def test_expired_token_is_rejected",
+     "reasoning": "Expiração de 30 minutos implementada e testada com token expirado.", "suggested_tests": ["Token com exatamente 30 minutos -> comportamento de fronteira definido"]},
+    {"id": "CA3", "status": "covered", "evidence_snippet": "if len(new_password) < MIN_PASSWORD_LENGTH:",
+     "has_test": true, "test_snippet": "def test_short_password_is_rejected",
+     "reasoning": "Senha curta é rejeitada e testada.", "suggested_tests": []},
+    {"id": "CA4", "status": "covered", "evidence_snippet": "if record.attempts >= MAX_ATTEMPTS:",
+     "has_test": true, "test_snippet": "def test_token_is_invalidated_after_five_invalid_attempts",
+     "reasoning": "O token é apagado ao atingir 5 tentativas inválidas, e o teste verifica isso.", "suggested_tests": []},
+    {"id": "CA5", "status": "covered", "evidence_snippet": "return \"Senha alterada com sucesso\"",
+     "has_test": true, "test_snippet": "def test_successful_reset_returns_confirmation_message",
+     "reasoning": "A mensagem é retornada e testada.", "suggested_tests": []}
+  ],
+  "criteria_quality": [
+    {"id": "CA4", "issue": "\"Tentativas inválidas\" é ambíguo.", "suggestion": "Definir que conta como tentativa inválida cada nova senha rejeitada pela validação."}
+  ],
+  "summary": "Todos os critérios têm implementação e teste no diff. Resta apenas esclarecer o que é uma tentativa inválida em CA4."
+}
